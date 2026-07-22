@@ -3,12 +3,14 @@ import {
   Shield, Zap, Users, Cpu, Wind, Map, Eye, FileText,
   TrendingUp, Clock, GitBranch, AlertTriangle, MessageSquare,
   ArrowRight, CheckCircle2, XCircle, Activity, Layers, Building2,
-  BarChart3, Lock, Globe, X,
+  BarChart3, Lock, Globe, X, Factory, Flame, Construction, HardHat, Truck,
+  Menu,
 } from 'lucide-react';
 
 const NAV_LINKS = [
   { id: 'problem',  label: 'Problem'  },
   { id: 'features', label: 'Features' },
+  { id: 'about',    label: 'Who We Are' },
   { id: 'benefits', label: 'Benefits' },
 ];
 
@@ -172,6 +174,7 @@ function FeatureModal({ feature, onClose }: { feature: FeatureType; onClose: () 
 export default function Landing({ onEnter }: LandingProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeFeature, setActiveFeature] = useState<FeatureType | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const h = () => setScrolled(window.scrollY > 40);
@@ -179,13 +182,15 @@ export default function Landing({ onEnter }: LandingProps) {
     return () => window.removeEventListener('scroll', h);
   }, []);
 
-  // lock body scroll when modal open
   useEffect(() => {
-    document.body.style.overflow = activeFeature ? 'hidden' : '';
+    document.body.style.overflow = activeFeature || mobileOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
-  }, [activeFeature]);
+  }, [activeFeature, mobileOpen]);
 
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const scrollTo = (id: string) => {
+    setMobileOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <div className="min-h-screen bg-white text-slate-800">
@@ -216,11 +221,27 @@ export default function Landing({ onEnter }: LandingProps) {
                 className="text-[13px] text-slate-500 hover:text-slate-800 transition-colors font-medium">{label}</button>
             ))}
           </div>
-          <button onClick={onEnter}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors border border-slate-800">
-            Launch <span className="hidden sm:inline">Dashboard</span> <ArrowRight size={14} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={onEnter}
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors border border-slate-800">
+              Launch <span className="hidden sm:inline">Dashboard</span> <ArrowRight size={14} />
+            </button>
+            <button onClick={() => setMobileOpen(v => !v)} className="md:hidden w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white">
+              {mobileOpen ? <X size={14} className="text-slate-600" /> : <Menu size={14} className="text-slate-600" />}
+            </button>
+          </div>
         </div>
+        {mobileOpen && (
+          <div className="md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1">
+            {NAV_LINKS.map(({ id, label }) => (
+              <button key={id} onClick={() => scrollTo(id)}
+                className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-50">{label}</button>
+            ))}
+            <button onClick={onEnter} className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-slate-900">
+              Launch Dashboard <ArrowRight size={14} />
+            </button>
+          </div>
+        )}
       </nav>
 
       {/* ── Hero ── */}
@@ -307,6 +328,36 @@ export default function Landing({ onEnter }: LandingProps) {
               <div key={title} className={`${bg} border ${border} rounded-2xl p-5 hover:shadow-md transition-all cursor-default`}>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 bg-white border ${border} shadow-sm`}>
                   <Icon size={17} className={color} />
+                </div>
+                <h3 className="text-[14px] font-bold text-slate-800 mb-2">{title}</h3>
+                <p className="text-[12px] text-slate-500 leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Who We Are ── */}
+      <section id="about" className="py-20 sm:py-24 px-4 sm:px-6 bg-white" style={{ borderTop:'1px solid #e2e8f0' }}>
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12 sm:mb-14">
+            <p className="text-[11px] font-bold text-blue-600 uppercase tracking-widest mb-3">About Vigil</p>
+            <h2 className="text-[28px] sm:text-[36px] font-bold text-slate-900 tracking-tight">
+              Who We Are
+            </h2>
+            <p className="text-slate-500 mt-4 max-w-2xl mx-auto text-[14px] sm:text-[15px]">
+              A team of engineers, data scientists, and safety experts building the future of industrial protection.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+            {[
+              { icon: Shield, title:'Our Mission', desc:'To eliminate industrial accidents through predictive intelligence — making every worker clock home safe, every single day.' },
+              { icon: Activity, title:'Our Approach', desc:'We fuse hardware sensor networks with deep learning models deployed on edge devices, processing millions of data points per second to catch threats before visible.' },
+              { icon: Globe, title:'Our Promise', desc:'No safety incident is inevitable. We partner with operations teams until compound risk is measurable, manageable, and eventually eliminated from the facility.' },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 hover:shadow-md transition-all">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border border-slate-200 mb-4 shadow-sm">
+                  <Icon size={18} className="text-blue-600" />
                 </div>
                 <h3 className="text-[14px] font-bold text-slate-800 mb-2">{title}</h3>
                 <p className="text-[12px] text-slate-500 leading-relaxed">{desc}</p>

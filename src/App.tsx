@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Bell, Search, ChevronDown, ArrowLeft, AlertTriangle, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Bell, Search, ChevronDown, ArrowLeft, AlertTriangle, X, MonitorX } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Landing from './pages/Landing';
+import IndustryLogin from './pages/IndustryLogin';
 import Dashboard from './pages/Dashboard';
 import RiskEngine from './pages/RiskEngine';
 import WorkerTwin from './pages/WorkerTwin';
@@ -33,12 +34,49 @@ const levelTxt: Record<string,string> = { critical:'text-red-600', high:'text-or
 const levelBg:  Record<string,string>  = { critical:'bg-red-50',   high:'bg-orange-50',    medium:'bg-amber-50'   };
 const levelBdr: Record<string,string>  = { critical:'border-red-200', high:'border-orange-200', medium:'border-amber-200' };
 
+const MIN_SCREEN_WIDTH = 1024;
+
+function ScreenLock() {
+  return (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-50 p-4">
+      <div className="max-w-sm w-full bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-sm">
+        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-red-50 border border-red-100 mx-auto mb-4">
+          <MonitorX size={22} className="text-red-600" />
+        </div>
+        <h2 className="text-[16px] font-bold text-slate-900 mb-2">Screen Not Supported</h2>
+        <p className="text-[12px] text-slate-500 leading-relaxed">
+          Vigil Dashboard requires a minimum screen width of <span className="font-semibold text-slate-700">{MIN_SCREEN_WIDTH}px</span>.
+          <br />
+          Please open this page on a laptop or larger screen.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function useScreenWidth() {
+  const [width, setWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : MIN_SCREEN_WIDTH));
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handler = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, []);
+  return width;
+}
+
 export default function App() {
-  const [view, setView]         = useState<'landing'|'app'>('landing');
+  const [view, setView]         = useState<'landing'|'login'|'app'>('landing');
   const [active, setActive]     = useState('dashboard');
   const [showNotifs, setShowNotifs] = useState(false);
+  const [industry, setIndustry] = useState('');
+  const width = useScreenWidth();
+  const showLock = view !== 'landing' && width < MIN_SCREEN_WIDTH;
 
-  if (view === 'landing') return <Landing onEnter={() => setView('app')} />;
+  if (showLock) return <ScreenLock />;
+
+  if (view === 'landing') return <Landing onEnter={() => setView('login')} />;
+  if (view === 'login')  return <IndustryLogin onLogin={(ind) => { setIndustry(ind); setView('app'); }} onClose={() => setView('landing')} />;
 
   const Page = PAGES[active] ?? Dashboard;
 
@@ -113,11 +151,11 @@ export default function App() {
             <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold"
                 style={{ background: 'linear-gradient(135deg,#2563eb,#0891b2)' }}>
-                SK
+                {industry.charAt(0).toUpperCase()}
               </div>
               <div className="hidden md:block">
-                <p className="text-[12px] font-semibold text-slate-800 leading-none">Site Manager</p>
-                <p className="text-[10px] text-slate-400 mt-0.5">Plant A · Mumbai</p>
+                <p className="text-[12px] font-semibold text-slate-800 leading-none">{industry}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">Industry Account</p>
               </div>
               <ChevronDown size={12} className="text-slate-400" />
             </div>
